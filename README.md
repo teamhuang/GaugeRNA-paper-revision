@@ -1,6 +1,6 @@
 # GaugeRNA revision | datasets and random seeds
 
-This repository documents the data accession and random seeds for the December 2026 revision of *GaugeRNA: Auditing Normalization-Dependent Identifiability in RNA-seq*. The analysis files referenced below are distributed with the manuscript's Supplementary Software archive.
+This repository provides the GaugeRNA R package and analysis code for the December 2026 revision of *GaugeRNA: Auditing Normalization-Dependent Identifiability in RNA-seq*. The manuscript's Supplementary Software archive supplies the processed data and additional reference outputs.
 
 ## SEQC reference data
 
@@ -24,3 +24,32 @@ Use [GEO GSE47774](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE47774) 
 | SEQC runtime and memory benchmark | `456` for matched perturbations | `reproduce_corrected_panels.py`; Supplementary Figure 17 |
 
 Supplementary Table 9 records the inputs, outputs and seeds for each analysis. The same seed value can be used by separate scripts, such as `20261210` for both the SEQC subset ordering and the Figure 5 simulations.
+
+## Install GaugeRNA
+
+From the repository root, run `R CMD INSTALL GaugeRNA`. For all seven SEQC
+workflows, install `edgeR`, `EDASeq` and `RUVSeq` from Bioconductor.
+See [the package README](GaugeRNA/README.md) for the Docker recipe and usage.
+
+## Verify Definition 2 on SEQC
+
+Place these two files from the manuscript's Supplementary Software archive in
+`data_acquisition/processed_data/`:
+
+- `seqc_uhr_hbr.rds`
+- `seqc_ercc.rds`
+
+Run the following command from the repository root:
+
+    Rscript revision/verify_definition2_seqc.R
+
+The script invokes the same `compute_gis()` implementation exported by the
+package. It selects 300 genes before perturbation and applies 20 Gaussian
+sample-wise shifts (SD 1, seed 456), matching SEQC arm (iv). The score is the
+mean per-gene sample SD of the absolute-statistic ranks. Count-based methods
+reconstruct counts and refit their normalization on every draw.
+
+[Verification results](revision/results/definition2_seqc_arm_iv.csv) compare all seven workflows with
+[the archived Table 3 values](revision/results/s456f_seqc_ablation_arms.csv) at full precision. The verification
+was run with R 4.3.3, edgeR 4.0.16, EDASeq 2.36.0 and RUVSeq 1.36.0.
+edgeR emitted intermediate TMM NaN warnings on the reconstructed counts. All seven reported GIS values were finite and matched the archived results within numerical precision.
